@@ -1,15 +1,17 @@
-from django.urls import path
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
 
 from .views import (
-    ProductListView,
-    ProductDetailView,
+    ProductViewSet,
     OrderListCreateView,
     OrderDeleteView,
 )
 
+router = DefaultRouter()
+router.register("products", ProductViewSet, basename="product")
+
 urlpatterns = [
-    path("products/", ProductListView.as_view(), name="product-list"),
-    path("products/<int:pk>/", ProductDetailView.as_view(), name="product-detail"),
+    path("", include(router.urls)),
 
     path("orders/", OrderListCreateView.as_view(), name="order-list-create"),
     path("orders/<int:pk>/", OrderDeleteView.as_view(), name="order-delete"),
