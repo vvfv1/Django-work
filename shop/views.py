@@ -1,6 +1,8 @@
 from rest_framework import generics
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.filters import SearchFilter
+from django_filters.rest_framework import DjangoFilterBackend
 
 from .models import Product, Order
 from .serializers import ProductSerializer, OrderSerializer
@@ -19,6 +21,8 @@ class ProductListView(generics.ListAPIView):
     permission_classes = [AllowAny]
     pagination_class = ProductPagination
     filterset_class = ProductFilter
+    filter_backends = [ DjangoFilterBackend, SearchFilter ]
+    search_fields = ["name"]
 
 
 class ProductDetailView(generics.RetrieveAPIView):
