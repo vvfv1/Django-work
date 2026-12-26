@@ -25,9 +25,31 @@ class ProductSerializer(serializers.ModelSerializer):
         ]
 
 
+
 class OrderSerializer(serializers.ModelSerializer):
     owner = serializers.PrimaryKeyRelatedField(read_only=True)
 
     class Meta:
         model = Order
         fields = ["id", "product", "owner", "quantity"]
+
+    def validate_quantity(self, value):
+        if value < 1:
+            raise serializers.ValidationError(
+                "Количество должно быть не меньше 1."
+            )
+        return value
+
+    def validate(self, attrs):
+        product = attrs["product"]
+        quantity = attrs["quantity"]
+
+        if quantity > product.max_per_order:
+            raise serializers.ValidationError({
+                "quantity": (
+                    f"Нельзя заказать больше "
+                    f"{product.max_per_order} единиц этого товара."
+                )
+            })
+
+        return attrs
