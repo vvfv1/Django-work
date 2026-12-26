@@ -1,14 +1,22 @@
 from rest_framework import generics
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny, IsAuthenticated
 
 from .models import Product, Order
 from .serializers import ProductSerializer, OrderSerializer
 
 
+class ProductPagination(PageNumberPagination):
+    page_size = 10
+
+
 class ProductListView(generics.ListAPIView):
-    queryset = Product.objects.select_related("category").all()
+    queryset = Product.objects.select_related("category").order_by(
+        "name", "id"
+    )
     serializer_class = ProductSerializer
     permission_classes = [AllowAny]
+    pagination_class = ProductPagination
 
 
 class ProductDetailView(generics.RetrieveAPIView):
