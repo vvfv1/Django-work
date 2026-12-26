@@ -1,4 +1,7 @@
 from django.contrib import admin
+from simple_history.admin import SimpleHistoryAdmin
+from import_export.admin import ExportMixin
+from .resources import ProductResource, OrderResource
 
 from .models import Category, Product, Order
 
@@ -10,7 +13,8 @@ class CategoryAdmin(admin.ModelAdmin):
 
 
 @admin.register(Product)
-class ProductAdmin(admin.ModelAdmin):
+class ProductAdmin(ExportMixin, SimpleHistoryAdmin):
+    resource_class = ProductResource
     list_display = (
         "id",
         "name",
@@ -25,6 +29,7 @@ class ProductAdmin(admin.ModelAdmin):
 
 
 @admin.register(Order)
-class OrderAdmin(admin.ModelAdmin):
+class OrderAdmin(ExportMixin, SimpleHistoryAdmin):
+    resource_class = OrderResource
     list_display = ("id", "product", "owner", "quantity")
     list_filter = ("owner",)

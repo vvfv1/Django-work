@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from simple_history.models import HistoricalRecords
 
 
 class Category(models.Model):
@@ -43,6 +44,7 @@ class Product(models.Model):
         default=True,
         verbose_name="В наличии",
     )
+    history = HistoricalRecords()
 
     class Meta:
         verbose_name = "Товар"
@@ -68,6 +70,7 @@ class Order(models.Model):
     quantity = models.PositiveIntegerField(
         verbose_name="Количество",
     )
+    history = HistoricalRecords()
 
     class Meta:
         verbose_name = "Заказ"
