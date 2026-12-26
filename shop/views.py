@@ -1,0 +1,38 @@
+from rest_framework import generics
+from rest_framework.permissions import AllowAny, IsAuthenticated
+
+from .models import Product, Order
+from .serializers import ProductSerializer, OrderSerializer
+
+
+class ProductListView(generics.ListAPIView):
+    queryset = Product.objects.select_related("category").all()
+    serializer_class = ProductSerializer
+    permission_classes = [AllowAny]
+
+
+class ProductDetailView(generics.RetrieveAPIView):
+    queryset = Product.objects.select_related("category").all()
+    serializer_class = ProductSerializer
+    permission_classes = [AllowAny]
+
+
+class OrderListCreateView(generics.ListCreateAPIView):
+    serializer_class = OrderSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Order.objects.filter(
+            owner=self.request.user
+        ).select_related("product").order_by("id")
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
+
+
+class OrderDeleteView(generics.DestroyAPIView):
+    serializer_class = OrderSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Order.objects.filter(owner=self.request.user)
