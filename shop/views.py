@@ -5,6 +5,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from .models import Product, Order
 from .serializers import ProductSerializer, OrderSerializer
 
+from .filters import ProductFilter
 
 class ProductPagination(PageNumberPagination):
     page_size = 10
@@ -17,6 +18,7 @@ class ProductListView(generics.ListAPIView):
     serializer_class = ProductSerializer
     permission_classes = [AllowAny]
     pagination_class = ProductPagination
+    filterset_class = ProductFilter
 
 
 class ProductDetailView(generics.RetrieveAPIView):
