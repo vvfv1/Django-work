@@ -3,6 +3,12 @@ from .models import Product, Order
 
 
 class ProductResource(resources.ModelResource):
+    def dehydrate_wireless(self, product):
+        return "Да" if product.wireless else "Нет"
+
+    def dehydrate_in_stock(self, product):
+        return "В наличии" if product.in_stock else "Нет в наличии"
+
     class Meta:
         model = Product
         fields = (

@@ -27,9 +27,17 @@ class ProductAdmin(ExportMixin, SimpleHistoryAdmin):
     list_filter = ("category", "wireless", "in_stock")
     search_fields = ("name",)
 
+    def get_export_queryset(self, request):
+        return Product.objects.select_related("category").order_by("id")
+
 
 @admin.register(Order)
 class OrderAdmin(ExportMixin, SimpleHistoryAdmin):
     resource_class = OrderResource
     list_display = ("id", "product", "owner", "quantity")
     list_filter = ("owner",)
+
+    def get_export_queryset(self, request):
+        return Order.objects.select_related(
+            "product", "owner"
+        ).order_by("id")
