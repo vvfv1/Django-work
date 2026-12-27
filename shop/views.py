@@ -2,12 +2,16 @@ from rest_framework import generics, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.pagination import PageNumberPagination
-from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.filters import SearchFilter
 from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.permissions import AllowAny, IsAuthenticated, IsAdminUser
 
 from .models import Product, Order
-from .serializers import ProductSerializer, OrderSerializer
+from .serializers import (
+    ProductSerializer,
+    ProductCreateSerializer,
+    OrderSerializer,
+)
 
 from .filters import ProductFilter
 
@@ -59,6 +63,13 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
         serializer.save(owner=request.user)
 
         return Response(serializer.data, status=201)
+
+
+class ProductCreateView(generics.CreateAPIView):
+    queryset = Product.objects.all()
+    serializer_class = ProductCreateSerializer
+    permission_classes = [IsAdminUser]
+
 
 class OrderListCreateView(generics.ListCreateAPIView):
     serializer_class = OrderSerializer

@@ -25,6 +25,19 @@ class ProductSerializer(serializers.ModelSerializer):
         ]
 
 
+class ProductCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Product
+        fields = [
+            "id",
+            "name",
+            "category",
+            "max_per_order",
+            "price",
+            "wireless",
+            "in_stock",
+        ]
+
 
 class OrderSerializer(serializers.ModelSerializer):
     owner = serializers.PrimaryKeyRelatedField(read_only=True)

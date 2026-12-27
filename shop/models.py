@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.db import models
 from simple_history.models import HistoricalRecords
-
+from django.core.validators import MinValueValidator
 
 class Category(models.Model):
     name = models.CharField(
@@ -29,11 +29,13 @@ class Product(models.Model):
         verbose_name="Категория",
     )
     max_per_order = models.PositiveIntegerField(
+        validators=[MinValueValidator(1)],
         verbose_name="Максимум единиц в одном заказе",
     )
     price = models.DecimalField(
         max_digits=10,
         decimal_places=2,
+        validators=[MinValueValidator(0.01)],
         verbose_name="Цена",
     )
     wireless = models.BooleanField(
@@ -49,6 +51,16 @@ class Product(models.Model):
     class Meta:
         verbose_name = "Товар"
         verbose_name_plural = "Товары"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(max_per_order__gte=1),
+                name="product_max_per_order_gte_1",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(price__gt=0),
+                name="product_price_gt_0",
+            ),
+        ]
 
     def __str__(self):
         return self.name
