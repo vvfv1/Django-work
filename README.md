@@ -168,6 +168,96 @@ python manage.py test shop
 - `shop/resources.py` — настройка экспорта данных в Excel.
 - `.pylintrc` — настройки статического анализа кода.
 
+## Установка и запуск проекта
+
+### Локальный запуск
+
+1. Создать виртуальное окружение:
+
+```powershell
+python -m venv .venv
+```
+
+2. Активировать его:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+3. Установить зависимости:
+
+```powershell
+pip install -r requirements.txt
+```
+
+4. Применить миграции:
+
+```powershell
+python manage.py migrate
+```
+
+5. При необходимости создать администратора:
+
+```powershell
+python manage.py createsuperuser
+```
+
+6. Запустить сервер:
+
+```powershell
+python manage.py runserver
+```
+
+Проект будет доступен по адресу http://127.0.0.1:8000/.
+
+### Запуск в Docker
+
+Для запуска Docker Desktop должен быть запущен.
+
+1. Собрать Docker-образ:
+
+```powershell
+docker compose build
+```
+
+2. Применить миграции:
+
+```powershell
+docker compose run --rm web python manage.py migrate
+```
+
+3. При необходимости создать администратора:
+
+```powershell
+docker compose run --rm web python manage.py createsuperuser
+```
+
+4. Запустить контейнеры:
+
+```powershell
+docker compose up -d
+```
+
+5. Проверить состояние контейнеров:
+
+```powershell
+docker compose ps
+```
+
+Проект будет доступен по адресу http://127.0.0.1:8000/.
+
+Для остановки контейнеров выполнить:
+
+```powershell
+docker compose down
+```
+
+### Особенности хранения данных
+
+При локальном запуске SQLite использует файл `db.sqlite3` в корне проекта.
+
+При запуске в Docker база данных хранится в отдельном именованном томе `sqlite_data`. Локальная база данных и база Docker не связаны между собой.
+
 ## Автор
 
 GitHub: [vvfv1](https://github.com/vvfv1)

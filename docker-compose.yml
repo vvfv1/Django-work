@@ -1,0 +1,18 @@
+services:
+  web:
+    build: .
+    container_name: computer_store
+    command: python manage.py runserver 0.0.0.0:8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - sqlite_data:/app/data
+    environment:
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONUNBUFFERED=1
+      - DB_PATH=/app/data/db.sqlite3
+      - DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+
+volumes:
+  sqlite_data:
