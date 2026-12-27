@@ -85,6 +85,42 @@ class ProductCreateView(generics.CreateAPIView):
     serializer_class = ProductCreateSerializer
     permission_classes = [IsAdminUser]
 
+class ProductsByCategoryView(generics.ListAPIView):
+    """Возвращает товары выбранной категории."""
+
+    serializer_class = ProductSerializer
+    permission_classes = [AllowAny]
+    pagination_class = ProductPagination
+
+    def get_queryset(self):
+        """Фильтрует товары по идентификатору категории из URL."""
+        category_id = self.kwargs["category_id"]
+
+        return (
+            Product.objects.filter(category_id=category_id)
+            .select_related("category")
+            .order_by("name", "id")
+        )
+
+
+class ProductsByPriceView(generics.ListAPIView):
+    """Возвращает товары с фильтрацией по минимальной цене."""
+
+    serializer_class = ProductSerializer
+    permission_classes = [AllowAny]
+    pagination_class = ProductPagination
+
+    def get_queryset(self):
+        """Фильтрует товары по минимальной цене из параметров запроса."""
+        products = Product.objects.select_related("category")
+
+        min_price = self.request.query_params.get("min_price")
+
+        if min_price is not None:
+            products = products.filter(price__gte=min_price)
+
+        return products.order_by("name", "id")
+
 
 class OrderListCreateView(generics.ListCreateAPIView):
     """Позволяет пользователю просматривать и создавать свои заказы."""
