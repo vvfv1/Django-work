@@ -1,15 +1,21 @@
+"""Сериализаторы API для категорий, товаров и заказов."""
+
 from rest_framework import serializers
 
-from .models import Category, Product, Order
+from .models import Category, Order, Product
 
 
 class CategorySerializer(serializers.ModelSerializer):
+    """Преобразует категории для API."""
+
     class Meta:
         model = Category
         fields = ["id", "name"]
 
 
 class ProductSerializer(serializers.ModelSerializer):
+    """Преобразует товары для чтения через API."""
+
     category = CategorySerializer(read_only=True)
 
     class Meta:
@@ -26,6 +32,8 @@ class ProductSerializer(serializers.ModelSerializer):
 
 
 class ProductCreateSerializer(serializers.ModelSerializer):
+    """Проверяет и преобразует данные для создания товара."""
+
     class Meta:
         model = Product
         fields = [
@@ -40,6 +48,8 @@ class ProductCreateSerializer(serializers.ModelSerializer):
 
 
 class OrderSerializer(serializers.ModelSerializer):
+    """Преобразует заказы и проверяет допустимое количество."""
+
     owner = serializers.PrimaryKeyRelatedField(read_only=True)
 
     class Meta:
@@ -47,6 +57,7 @@ class OrderSerializer(serializers.ModelSerializer):
         fields = ["id", "product", "owner", "quantity"]
 
     def validate_quantity(self, value):
+        """Проверяет, что количество товара не меньше единицы."""
         if value < 1:
             raise serializers.ValidationError(
                 "Количество должно быть не меньше 1."
@@ -54,6 +65,7 @@ class OrderSerializer(serializers.ModelSerializer):
         return value
 
     def validate(self, attrs):
+        """Проверяет индивидуальный лимит заказа выбранного товара."""
         product = attrs["product"]
         quantity = attrs["quantity"]
 

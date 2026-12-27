@@ -1,0 +1,22 @@
+[MASTER]
+load-plugins=pylint_django
+ignore=migrations,manage.py
+ignore-patterns=^.*\b(migrations)\b.*$
+
+[MAIN]
+django-settings-module=config.settings
+py-version=3.13
+fail-under=9.0
+
+[MESSAGES CONTROL]
+# Не отключаем категории проверок и отдельные правила.
+
+[FORMAT]
+max-line-length=100
+
+[DESIGN]
+max-args=7
+max-attributes=10
+max-branches=15
+max-locals=20
+max-statements=50

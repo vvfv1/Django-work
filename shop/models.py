@@ -1,9 +1,14 @@
+"""Модели каталога товаров и заказов интернет-магазина."""
+
 from django.conf import settings
+from django.core.validators import MinValueValidator
 from django.db import models
 from simple_history.models import HistoricalRecords
-from django.core.validators import MinValueValidator
+
 
 class Category(models.Model):
+    """Категория товаров."""
+
     name = models.CharField(
         max_length=100,
         verbose_name="Название категории",
@@ -14,10 +19,13 @@ class Category(models.Model):
         verbose_name_plural = "Категории"
 
     def __str__(self):
+        """Возвращает название категории."""
         return self.name
 
 
 class Product(models.Model):
+    """Товар с характеристиками, ценой и ограничениями заказа."""
+
     name = models.CharField(
         max_length=200,
         verbose_name="Название товара",
@@ -63,10 +71,13 @@ class Product(models.Model):
         ]
 
     def __str__(self):
+        """Возвращает название товара."""
         return self.name
 
 
 class Order(models.Model):
+    """Заказ покупателя с выбранным товаром и количеством."""
+
     product = models.ForeignKey(
         Product,
         on_delete=models.PROTECT,
@@ -89,4 +100,5 @@ class Order(models.Model):
         verbose_name_plural = "Заказы"
 
     def __str__(self):
+        """Возвращает краткое описание заказа."""
         return f"{self.product.name} — {self.quantity}"

@@ -1,25 +1,32 @@
+"""Представления API для товаров и заказов интернет-магазина."""
+
+from django.shortcuts import get_object_or_404
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import generics, viewsets
 from rest_framework.decorators import action
-from rest_framework.response import Response
-from rest_framework.pagination import PageNumberPagination
 from rest_framework.filters import SearchFilter
-from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework.permissions import AllowAny, IsAuthenticated, IsAdminUser
-
-from .models import Product, Order
-from .serializers import (
-    ProductSerializer,
-    ProductCreateSerializer,
-    OrderSerializer,
-)
+from rest_framework.pagination import PageNumberPagination
+from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
+from rest_framework.response import Response
 
 from .filters import ProductFilter
+from .models import Order, Product
+from .serializers import (
+    OrderSerializer,
+    ProductCreateSerializer,
+    ProductSerializer,
+)
+
 
 class ProductPagination(PageNumberPagination):
+    """Настраивает постраничный вывод каталога товаров."""
+
     page_size = 10
 
 
 class ProductViewSet(viewsets.ReadOnlyModelViewSet):
+    """Предоставляет публичный просмотр и фильтрацию товаров."""
+
     queryset = Product.objects.select_related("category").order_by(
         "name", "id"
     )
@@ -32,6 +39,7 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
 
     @action(detail=False, methods=["get"])
     def wireless(self, request):
+        """Возвращает список беспроводных товаров."""
         products = self.get_queryset().filter(wireless=True)
         page = self.paginate_queryset(products)
 
@@ -49,7 +57,12 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
         permission_classes=[IsAuthenticated],
     )
     def create_orders(self, request, pk=None):
-        product = self.get_object()
+        """Создаёт заказ выбранного товара для текущего пользователя."""
+        product = get_object_or_404(
+            self.filter_queryset(self.get_queryset()),
+            pk=pk,
+        )
+        self.check_object_permissions(request, product)
 
         serializer = OrderSerializer(
             data={
@@ -66,27 +79,38 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class ProductCreateView(generics.CreateAPIView):
+    """Позволяет администратору добавлять товары."""
+
     queryset = Product.objects.all()
     serializer_class = ProductCreateSerializer
     permission_classes = [IsAdminUser]
 
 
 class OrderListCreateView(generics.ListCreateAPIView):
+    """Позволяет пользователю просматривать и создавать свои заказы."""
+
     serializer_class = OrderSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return Order.objects.filter(
-            owner=self.request.user
-        ).select_related("product").order_by("id")
+        """Возвращает заказы только текущего пользователя."""
+        return (
+            Order.objects.filter(owner=self.request.user)
+            .select_related("product")
+            .order_by("id")
+        )
 
     def perform_create(self, serializer):
+        """Назначает текущего пользователя владельцем заказа."""
         serializer.save(owner=self.request.user)
 
 
 class OrderDeleteView(generics.DestroyAPIView):
+    """Позволяет пользователю удалять только собственные заказы."""
+
     serializer_class = OrderSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
+        """Возвращает только заказы текущего пользователя."""
         return Order.objects.filter(owner=self.request.user)

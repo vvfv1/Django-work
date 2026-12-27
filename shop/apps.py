@@ -1,5 +1,9 @@
+"""Конфигурация приложения интернет-магазина."""
+
 from django.apps import AppConfig
 
 
 class ShopConfig(AppConfig):
-    name = 'shop'
+    """Настройки приложения shop."""
+
+    name = "shop"

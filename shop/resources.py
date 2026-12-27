@@ -1,11 +1,14 @@
+"""Ресурсы для экспорта товаров и заказов в Excel."""
 
 from import_export import resources
 from import_export.fields import Field
 
-from .models import Product, Order
+from .models import Order, Product
 
 
 class ProductResource(resources.ModelResource):
+    """Настраивает экспорт товаров с понятными заголовками."""
+
     id = Field(attribute="id", column_name="Номер товара")
     name = Field(attribute="name", column_name="Название товара")
     category = Field(
@@ -21,12 +24,16 @@ class ProductResource(resources.ModelResource):
     in_stock = Field(column_name="Наличие")
 
     def dehydrate_wireless(self, product):
+        """Преобразует значение беспроводного подключения в текст."""
         return "Да" if product.wireless else "Нет"
 
     def dehydrate_in_stock(self, product):
+        """Преобразует наличие товара в понятную подпись."""
         return "В наличии" if product.in_stock else "Нет в наличии"
 
     class Meta:
+        """Определяет модель и порядок полей экспорта."""
+
         model = Product
         fields = (
             "id",
@@ -41,6 +48,8 @@ class ProductResource(resources.ModelResource):
 
 
 class OrderResource(resources.ModelResource):
+    """Настраивает экспорт заказов с данными покупателей."""
+
     id = Field(attribute="id", column_name="Номер заказа")
     product = Field(
         attribute="product__name",
@@ -56,6 +65,8 @@ class OrderResource(resources.ModelResource):
     )
 
     class Meta:
+        """Определяет модель и порядок полей экспорта."""
+
         model = Order
         fields = (
             "id",

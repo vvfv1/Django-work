@@ -1,9 +1,13 @@
+"""Фильтры каталога товаров."""
+
 import django_filters
 
 from .models import Product
 
 
 class ProductFilter(django_filters.FilterSet):
+    """Фильтрует товары по характеристикам и цене."""
+
     category = django_filters.NumberFilter(
         field_name="category_id",
     )
@@ -23,6 +27,8 @@ class ProductFilter(django_filters.FilterSet):
     )
 
     class Meta:
+        """Настройки модели и доступных полей фильтрации."""
+
         model = Product
         fields = [
             "category",

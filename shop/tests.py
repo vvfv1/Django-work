@@ -1,17 +1,22 @@
+"""API-тесты создания заказов и проверки прав доступа."""
+
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from .models import Category, Product, Order
+from .models import Category, Order, Product
 
 
 User = get_user_model()
 
 
 class OrderAPITests(APITestCase):
+    """Проверяет создание заказов и доступ пользователей к ним."""
+
     def setUp(self):
+        """Создаёт пользователей, категорию и тестовые товары."""
         self.user = User.objects.create_user(
             username="buyer1",
             password="testpass123",
